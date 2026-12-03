@@ -10,6 +10,7 @@ import { SESSION_COOKIE } from './auth/auth.constants';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { AppLogger } from './config/app-logger';
 import { parseOrigins } from './config/env.validation';
+import { isKeepAliveTime } from './config/keep-alive-hours';
 import { nestLogLevels } from './config/logger';
 
 async function bootstrap() {
@@ -113,6 +114,10 @@ function startKeepAlive(config: ConfigService) {
   const logger = new Logger('KeepAlive');
 
   const timer = setInterval(() => {
+    if (!isKeepAliveTime(new Date())) {
+      return;
+    }
+
     void fetch(`${origin}/health`).then(
       (response) => {
         if (!response.ok) {
