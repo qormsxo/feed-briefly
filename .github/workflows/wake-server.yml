@@ -1,0 +1,17 @@
+name: wake-server
+
+on:
+  schedule:
+    # KST 08:00. 밤새 잠든 서버를 깨운다. 이후 18:00까지는 서버가 스스로 깨어 있는다.
+    - cron: "0 23 * * *"
+  workflow_dispatch:
+
+jobs:
+  wake:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wake API server
+        env:
+          API_URL: ${{ secrets.API_URL }}
+        run: |
+          curl -fsS --retry 5 --retry-delay 20 --retry-all-errors --max-time 120 "${API_URL}/health"
